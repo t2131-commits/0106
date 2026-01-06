@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구구단 연습 프로그램</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #f5f6fa;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+
+        h1 {
+            color: #2f3640;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+
+        .score-item span {
+            display: block;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .question {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: #2f3640;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            text-align: center;
+            margin-bottom: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        #feedback {
+            margin-top: 1rem;
+            height: 24px;
+            font-weight: bold;
+        }
+
+        .correct { color: var(--success-color); }
+        .wrong { color: var(--error-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>구구단 퀴즈</h1>
+    
+    <div class="score-board">
+        <div class="score-item">맞힌 개수 <span id="correct-count">0</span></div>
+        <div class="score-item">전체 문제 <span id="total-count">0</span></div>
+    </div>
+
+    <div class="question" id="question">2 x 1 = ?</div>
+    
+    <input type="number" id="answer-input" placeholder="정답 입력" autofocus>
+    <button onclick="checkAnswer()">확인</button>
+
+    <div id="feedback"></div>
+</div>
+
+<script>
+    let num1, num2;
+    let correctCount = 0;
+    let totalCount = 0;
+
+    const questionEl = document.getElementById('question');
+    const inputEl = document.getElementById('answer-input');
+    const feedbackEl = document.getElementById('feedback');
+    const correctScoreEl = document.getElementById('correct-count');
+    const totalScoreEl = document.getElementById('total-count');
+
+    // 새로운 문제 생성 함수
+    function generateQuestion() {
+        num1 = Math.floor(Math.random() * 8) + 2; // 2 ~ 9단
+        num2 = Math.floor(Math.random() * 9) + 1; // 1 ~ 9 곱하기
+        questionEl.innerText = `${num1} x ${num2} = ?`;
+        inputEl.value = '';
+        inputEl.focus();
+    }
+
+    // 정답 확인 함수
+    function checkAnswer() {
+        const userAnswer = parseInt(inputEl.value);
+        const correctAnswer = num1 * num2;
+
+        if (isNaN(userAnswer)) {
+            feedbackEl.innerText = "숫자를 입력해주세요!";
+            feedbackEl.className = "wrong";
+            return;
+        }
+
+        totalCount++;
+        
+        if (userAnswer === correctAnswer) {
+            correctCount++;
+            feedbackEl.innerText = "정답입니다! 잘했어요! 👍";
+            feedbackEl.className = "correct";
+        } else {
+            feedbackEl.innerText = `틀렸어요. 정답은 ${correctAnswer}입니다. 😢`;
+            feedbackEl.className = "wrong";
+        }
+
+        // 점수 업데이트
+        correctScoreEl.innerText = correctCount;
+        totalScoreEl.innerText = totalCount;
+
+        // 1초 뒤에 다음 문제 생성
+        setTimeout(generateQuestion, 1000);
+    }
+
+    // 엔터키 입력 지원
+    inputEl.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            checkAnswer();
+        }
+    });
+
+    // 시작 시 첫 문제 생성
+    generateQuestion();
+</script>
+
+</body>
+</html>
